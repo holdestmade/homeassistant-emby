@@ -27,6 +27,7 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_WEBSOCKET_INTERVAL,
     DOMAIN,
+    MAX_CACHED_POLL_FAILURES,
     WEB_PLAYER_CLIENTS_LOWER,
     WEBSOCKET_POLL_INTERVAL,
     EmbyConfigEntry,
@@ -563,7 +564,8 @@ class EmbyDataUpdateCoordinator(DataUpdateCoordinator[dict[str, EmbySession]]):
             Dictionary mapping device_id to EmbySession.
 
         Raises:
-            UpdateFailed: If fetching data fails and no cached data available.
+            UpdateFailed: If fetching data fails and there is no cached data,
+                or the server has been unreachable for several polls in a row.
         """
         try:
             sessions_data: list[EmbySessionResponse] = await self.client.async_get_sessions()
@@ -574,8 +576,15 @@ class EmbyDataUpdateCoordinator(DataUpdateCoordinator[dict[str, EmbySession]]):
             # Check if recovery is needed
             if self._consecutive_failures >= self._max_consecutive_failures:
                 await self._attempt_recovery()
-            # Return cached data if available
-            if self.data is not None:
+            # Ride out a short drop with cached data, but only for a few
+            # polls. Returning the cache for ever kept every entity available
+            # with stale states (players still "playing", "Server connected"
+            # still on) for as long as the server was down. Failing the update
+            # marks them unavailable; the next successful poll restores them.
+            if (
+                self.data is not None
+                and self._consecutive_failures < MAX_CACHED_POLL_FAILURES
+            ):
                 _LOGGER.warning(
                     "Failed to fetch sessions, using cached data: %s",
                     err,

@@ -19,6 +19,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     device ID>` (with the "Emby" prefix if that option is on), the same name
     already used while a client has no active session
   - Clients that report a name are unchanged, as are their entity IDs
+- **Entities now go unavailable when the Emby server is unreachable**
+  - Before, the integration kept reusing the last session data for as long
+    as the server was down, so media players stayed "playing", and "Server
+    connected" stayed on, with nothing updating
+  - Short drops are still covered: the last data is reused for up to 2
+    failed polls in a row (about 20 seconds at the default scan interval).
+    From the 3rd failed poll, every entity is marked unavailable and
+    "Server connected" turns off
+  - Everything becomes available again, with fresh states, at the first
+    successful poll once the server is back
 
 ## [0.8.2] - 2026-11-25
 
