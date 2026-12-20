@@ -109,7 +109,7 @@ class EmbySession:
     Attributes:
         session_id: Unique session identifier (changes on reconnection).
         device_id: Unique device identifier (stable across reconnections).
-        device_name: Human-readable device name.
+        device_name: Human-readable device name, or "" if the client sent none.
         client_name: Client application name (e.g., "Emby Theater").
         user_id: ID of the logged-in user, or None if no user.
         user_name: Name of the logged-in user.
@@ -289,7 +289,10 @@ def parse_session(data: EmbySessionResponse) -> EmbySession:
     return EmbySession(
         session_id=data["Id"],
         device_id=data["DeviceId"],
-        device_name=data["DeviceName"],
+        # Some clients report no device name, or a null one. Keep the session
+        # with an empty name rather than dropping the client; the entity falls
+        # back to a "Client <id>" name for it.
+        device_name=data.get("DeviceName") or "",
         client_name=data["Client"],
         user_id=data.get("UserId"),
         user_name=data.get("UserName"),

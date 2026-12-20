@@ -385,7 +385,7 @@ class EmbySessionResponse(TypedDict):
     UserName: NotRequired[str]
     Client: str  # Client app name
     DeviceId: str
-    DeviceName: str
+    DeviceName: NotRequired[str]  # Missing or null for some clients
     DeviceType: NotRequired[str]
     ApplicationVersion: NotRequired[str]
     IsActive: NotRequired[bool]
