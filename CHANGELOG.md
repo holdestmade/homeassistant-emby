@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-20
+
+### Fixed
+- **Emby clients that report no device name are no longer dropped or
+  misnamed**
+  - A client that sent no device name was skipped entirely, so it got no
+    media player. One that sent an empty or null name ended up called
+    "Emby " or "Emby None"
+  - These clients are now kept and named `Client <first 8 characters of the
+    device ID>` (with the "Emby" prefix if that option is on), the same name
+    already used while a client has no active session
+  - Clients that report a name are unchanged, as are their entity IDs
+- **Entities now go unavailable when the Emby server is unreachable**
+  - Before, the integration kept reusing the last session data for as long
+    as the server was down, so media players stayed "playing", and "Server
+    connected" stayed on, with nothing updating
+  - Short drops are still covered: the last data is reused for up to 2
+    failed polls in a row (about 20 seconds at the default scan interval).
+    From the 3rd failed poll, every entity is marked unavailable and
+    "Server connected" turns off
+  - Everything becomes available again, with fresh states, at the first
+    successful poll once the server is back
+
 ## [0.8.2] - 2026-11-25
 
 ### Fixed
@@ -456,7 +479,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Browse cache with LRU + TTL for performance
 - Graceful degradation on partial failures
 
-[Unreleased]: https://github.com/holdestmade/homeassistant-emby/compare/v0.8.2...HEAD
+[Unreleased]: https://github.com/holdestmade/homeassistant-emby/compare/v0.8.3...HEAD
+[0.8.3]: https://github.com/holdestmade/homeassistant-emby/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/holdestmade/homeassistant-emby/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/holdestmade/homeassistant-emby/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/holdestmade/homeassistant-emby/compare/v0.7.4...v0.8.0

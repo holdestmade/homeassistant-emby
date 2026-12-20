@@ -146,10 +146,12 @@ class EmbyEntity(CoordinatorEntity["EmbyDataUpdateCoordinator"]):
         )
 
         session = self.session
-        if session is not None:
+        if session is not None and session.device_name.strip():
             device_name = session.device_name
         else:
-            # Fallback to short device ID
+            # Fallback to short device ID, also used when the client reports
+            # no device name (missing, null, empty or blank) so the entity is
+            # not called "Emby " or "Emby None"
             device_name = f"Client {self._device_id[:8]}"
 
         if use_prefix:

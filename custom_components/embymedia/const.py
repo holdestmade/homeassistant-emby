@@ -148,6 +148,9 @@ MAX_SERVER_SCAN_INTERVAL: Final = 3600  # 1 hour maximum
 
 # WebSocket polling intervals
 WEBSOCKET_POLL_INTERVAL: Final = 60  # Reduced polling when WebSocket connected
+# Failed session polls in a row that are covered with cached data before the
+# server is treated as unreachable and its entities are marked unavailable
+MAX_CACHED_POLL_FAILURES: Final = 3
 FALLBACK_POLL_INTERVAL: Final = 10  # Normal polling when WebSocket disconnected
 
 # WebSocket session subscription interval configuration
@@ -385,7 +388,7 @@ class EmbySessionResponse(TypedDict):
     UserName: NotRequired[str]
     Client: str  # Client app name
     DeviceId: str
-    DeviceName: str
+    DeviceName: NotRequired[str]  # Missing or null for some clients
     DeviceType: NotRequired[str]
     ApplicationVersion: NotRequired[str]
     IsActive: NotRequired[bool]
